@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>地缘政治情报与预测 | NEXUS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#111417",
+                        "on-tertiary-fixed": "#301400",
+                        "surface-dim": "#111417",
+                        "on-secondary-container": "#d6a9ff",
+                        "outline-variant": "#464554",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "surface-container-lowest": "#0c0e12",
+                        "tertiary-fixed": "#ffdcc5",
+                        "surface-container-high": "#282a2e",
+                        "on-secondary": "#490080",
+                        "on-error": "#690005",
+                        "surface-bright": "#37393d",
+                        "primary-fixed": "#e1e0ff",
+                        "secondary-fixed-dim": "#ddb7ff",
+                        "outline": "#908fa0",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "on-primary-fixed": "#07006c",
+                        "on-background": "#e1e2e7",
+                        "background": "#111417",
+                        "on-secondary-fixed-variant": "#6900b3",
+                        "secondary-fixed": "#f0dbff",
+                        "surface-variant": "#323539",
+                        "surface-container-low": "#191c1f",
+                        "secondary": "#ddb7ff",
+                        "primary": "#c0c1ff",
+                        "error": "#ffb4ab",
+                        "primary-container": "#8083ff",
+                        "surface-container-highest": "#323539",
+                        "inverse-surface": "#e1e2e7",
+                        "inverse-primary": "#494bd6",
+                        "on-tertiary": "#4f2500",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#d97721",
+                        "surface-tint": "#c0c1ff",
+                        "on-surface": "#e1e2e7",
+                        "on-secondary-fixed": "#2c0051",
+                        "on-tertiary-container": "#452000",
+                        "on-primary-container": "#0d0096",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#ffb783",
+                        "surface-container": "#1d2023",
+                        "on-tertiary-fixed-variant": "#703700",
+                        "tertiary-fixed-dim": "#ffb783",
+                        "on-surface-variant": "#c7c4d7",
+                        "on-primary": "#1000a9",
+                        "secondary-container": "#6f00be",
+                        "inverse-on-surface": "#2e3134"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1440px",
+                        "gutter": "1.5rem",
+                        "unit": "4px",
+                        "margin-desktop": "2rem",
+                        "margin-mobile": "1rem"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Hanken Grotesk"],
+                        "data-lg": ["JetBrains Mono"],
+                        "headline-md": ["Sora"],
+                        "display-lg": ["Sora"],
+                        "body-md": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Sora"],
+                        "headline-lg": ["Sora"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "data-lg": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #05070A; }
+        .shadow-glow { box-shadow: 0 0 15px rgba(192, 193, 255, 0.15); }
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .glowing-progress-fill {
+            background: linear-gradient(90deg, theme('colors.primary'), theme('colors.secondary'));
+            box-shadow: 0 0 8px theme('colors.primary');
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 flex justify-between items-center w-full px-margin-desktop h-16 z-50 bg-white/5 backdrop-blur-md border-b border-white/10 shadow-glow">
+<div class="flex items-center gap-8">
+<span class="font-headline-lg text-headline-lg font-bold tracking-tighter text-on-surface">神谕系统</span>
+<div class="hidden md:flex gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all font-label-sm text-label-sm" href="#">策略分析</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all font-label-sm text-label-sm" href="#">物流动态</a>
+<a class="text-primary border-b-2 border-primary pb-1 hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all font-label-sm text-label-sm" href="#">趋势预测</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all font-label-sm text-label-sm" href="#">资产配置</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img alt="Chief Analyst Avatar" class="w-8 h-8 rounded-full border border-white/20" data-alt="A futuristic professional avatar portrait set against a dark cyberpunk backdrop. Soft blue neon lighting accents the side of the subject's face, conveying a sense of advanced intelligence analysis. The style is hyper-realistic and cinematic, fitting perfectly within a dark glassmorphism UI. Deep space blue tones dominate the composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXUq6_c4g9tshiiRGTXcVoSBYooPUMItPHd_R2v72qPNxvvm2cvaH6rqbYDtrhxq6-qpDT8vtvEZSzavwmwNL1xe0ekUffk-4_fMbofdmjAXf4UsbEnqviIr1eZZLzW8NCHZthsB8qc4ME0c9s7FqENz8C0Z9XDVkSUDMfI8W-a5Cy55sYEmKUkIVpSlyYcVBjHgL_jAS8_xyHIW71D-Peu0G6f7lYBsRY__dy0ZdGLSocEtOfI8E9YE3TAuK0lYhlk6AjW-WFD697"/>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 bottom-0 flex flex-col z-40 bg-white/5 backdrop-blur-lg border-r border-white/10 shadow-glow h-full w-64 hidden md:flex">
+<div class="p-6 border-b border-white/5">
+<h2 class="font-headline-md text-headline-md text-primary">全球核心</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant/70 mt-1">V0.98.4-BETA</p>
+</div>
+<div class="flex-1 py-4 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-white/10 hover:text-white transition-all ease-in-out duration-200" href="#">
+<span class="material-symbols-outlined">public</span>
+<span class="font-label-sm text-label-sm">态势</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-white/10 hover:text-white transition-all ease-in-out duration-200" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="font-label-sm text-label-sm">分析</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-white/10 hover:text-white transition-all ease-in-out duration-200" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-sm text-label-sm">市场</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-primary border-r-2 border-primary bg-primary/10 hover:bg-white/10 hover:text-white transition-all ease-in-out duration-200" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span class="font-label-sm text-label-sm">情报</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-white/10 hover:text-white transition-all ease-in-out duration-200" href="#">
+<span class="material-symbols-outlined">database</span>
+<span class="font-label-sm text-label-sm">归档</span>
+</a>
+</div>
+<div class="p-6 border-t border-white/5">
+<button class="w-full py-2 bg-primary text-on-primary font-label-sm text-label-sm rounded shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:opacity-90 transition-opacity">
+                启动协议
+            </button>
+<div class="mt-6 flex flex-col gap-3">
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">help</span>
+<span class="font-label-sm text-label-sm">支持</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">history</span>
+<span class="font-label-sm text-label-sm">日志</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="pt-16 md:pl-64 min-h-screen pb-20">
+<div class="max-w-container-max mx-auto p-margin-mobile md:p-margin-desktop grid grid-cols-4 md:grid-cols-12 gap-gutter">
+<!-- Header -->
+<div class="col-span-4 md:col-span-12 mb-8">
+<h1 class="font-display-lg text-display-lg text-white mb-2">地缘政治情报与预测</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">实时全球战略分析、冲突概率模型与专家共识聚合。基于 NEXUS 核心算法的深度洞察。</p>
+</div>
+<!-- Regional Hotspot Map -->
+<div class="col-span-4 md:col-span-8 glass-panel rounded-xl p-6 h-[500px] relative overflow-hidden group">
+<div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=1200&amp;q=80')] bg-cover bg-center opacity-30 mix-blend-luminosity" data-alt="A highly detailed, stylized digital map of the world resembling a high-tech command center interface. The map features glowing grid lines, data nodes, and sweeping topographical curves in deep blues and cyan. Subtle red warning pulses indicate areas of high geopolitical tension. The aesthetic is dark, sleek, and strictly functional, evoking advanced military intelligence software."></div>
+<div class="relative z-10 flex justify-between items-start mb-4">
+<div>
+<h3 class="font-headline-md text-headline-md text-white">区域热点映射</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">全球高波动性监控 (中东 / 南海)</p>
+</div>
+<div class="bg-error/20 text-error px-3 py-1 rounded font-label-sm text-label-sm border border-error/30 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">warning</span> 高风险活跃
+                    </div>
+</div>
+<!-- Map Interaction Layers (Simulated) -->
+<div class="absolute top-[40%] left-[30%] w-3 h-3 bg-error rounded-full shadow-[0_0_15px_rgba(255,180,171,0.8)] animate-pulse cursor-pointer"></div>
+<div class="absolute top-[60%] left-[70%] w-3 h-3 bg-tertiary rounded-full shadow-[0_0_15px_rgba(255,183,131,0.8)] cursor-pointer"></div>
+<div class="absolute bottom-6 left-6 right-6 bg-black/40 backdrop-blur-md border border-white/10 p-4 rounded-lg flex justify-between items-center">
+<div>
+<p class="font-label-sm text-label-sm text-white/50 mb-1">当前焦点坐标</p>
+<p class="font-data-lg text-data-lg text-primary">LAT: 25.03, LNG: 121.56</p>
+</div>
+<button class="bg-transparent border border-white/20 text-white font-label-sm text-label-sm px-4 py-2 rounded hover:bg-white/10 transition-colors">
+                        分析战区数据
+                    </button>
+</div>
+</div>
+<!-- Conflict Probability Model -->
+<div class="col-span-4 md:col-span-4 flex flex-col gap-gutter">
+<div class="glass-panel rounded-xl p-6 flex-1">
+<h3 class="font-headline-md text-headline-md text-white mb-6">冲突概率模型</h3>
+<div class="space-y-6">
+<!-- Factor 1 -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">政治不稳定性</span>
+<span class="font-data-lg text-data-lg text-error">84%</span>
+</div>
+<div class="h-2 bg-white/5 rounded-full overflow-hidden">
+<div class="h-full glowing-progress-fill w-[84%]"></div>
+</div>
+</div>
+<!-- Factor 2 -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">资源匮乏风险</span>
+<span class="font-data-lg text-data-lg text-tertiary">62%</span>
+</div>
+<div class="h-2 bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[62%] shadow-[0_0_8px_theme('colors.tertiary')]"></div>
+</div>
+</div>
+<!-- Factor 3 -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">军事集结指数</span>
+<span class="font-data-lg text-data-lg text-primary">91%</span>
+</div>
+<div class="h-2 bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[91%] shadow-[0_0_8px_theme('colors.primary')]"></div>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-white/5">
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">综合算法显示，未来90天内该区域发生局部武装冲突的概率激增。建议启动资产保护协议。</p>
+</div>
+</div>
+</div>
+<!-- Intelligence Feed -->
+<div class="col-span-4 md:col-span-7 glass-panel rounded-xl p-6">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-md text-headline-md text-white">实时情报流</h3>
+<div class="flex gap-2">
+<span class="bg-white/10 px-2 py-1 rounded font-label-sm text-label-sm text-white border border-white/20">全部</span>
+<span class="bg-transparent px-2 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-white cursor-pointer">军事</span>
+<span class="bg-transparent px-2 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-white cursor-pointer">外交</span>
+</div>
+</div>
+<div class="space-y-4">
+<!-- Report Item 1 -->
+<div class="p-4 bg-black/20 rounded border border-white/5 hover:border-primary/50 transition-colors group">
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-error text-[18px]">gavel</span>
+<span class="font-label-sm text-label-sm text-error">最高机密 · 14分钟前</span>
+</div>
+<p class="font-body-md text-body-md text-white mb-2">监测到未授权的舰队调动，位于第七防区边缘。预计为威慑性演习的先期部署。</p>
+<div class="font-data-lg text-[14px] text-on-surface-variant/50">来源: 卫星阵列 Alpha-9</div>
+</div>
+<!-- Report Item 2 -->
+<div class="p-4 bg-black/20 rounded border border-white/5 hover:border-primary/50 transition-colors group">
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-primary text-[18px]">handshake</span>
+<span class="font-label-sm text-label-sm text-primary">外交分析 · 1小时前</span>
+</div>
+<p class="font-body-md text-body-md text-white mb-2">双边贸易谈判无限期延后，涉及核心半导体出口限制的条款未能达成共识。</p>
+<div class="font-data-lg text-[14px] text-on-surface-variant/50">来源: 华盛顿联络处</div>
+</div>
+<!-- Report Item 3 -->
+<div class="p-4 bg-black/20 rounded border border-white/5 hover:border-primary/50 transition-colors group">
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">currency_exchange</span>
+<span class="font-label-sm text-label-sm text-tertiary">经济波动 · 3小时前</span>
+</div>
+<p class="font-body-md text-body-md text-white mb-2">受地缘紧张局势影响，该地区原油期货溢价达14个月新高，资本出逃迹象明显。</p>
+<div class="font-data-lg text-[14px] text-on-surface-variant/50">来源: 全球市场监测</div>
+</div>
+</div>
+<button class="w-full mt-4 py-2 border border-white/10 rounded font-label-sm text-label-sm text-on-surface-variant hover:bg-white/5 transition-colors">加载更多日志</button>
+</div>
+<!-- Expert Consensus Panel -->
+<div class="col-span-4 md:col-span-5 glass-panel rounded-xl p-6 flex flex-col">
+<h3 class="font-headline-md text-headline-md text-white mb-6">专家共识聚合 (AI合成)</h3>
+<div class="flex-1 flex flex-col justify-center items-center py-8">
+<div class="relative w-40 h-40 flex items-center justify-center">
+<svg class="absolute inset-0 w-full h-full transform -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="none" r="45" stroke="rgba(255,255,255,0.05)" stroke-width="8"></circle>
+<circle class="transition-all duration-1000" cx="50" cy="50" fill="none" r="45" stroke="url(#gradient)" stroke-dasharray="282.7" stroke-dashoffset="70.67" stroke-width="8"></circle>
+<defs>
+<lineargradient id="gradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#ffb4ab"></stop> <!-- error -->
+<stop offset="100%" stop-color="#ffb783"></stop> <!-- tertiary -->
+</lineargradient>
+</defs>
+</svg>
+<div class="text-center">
+<span class="block font-display-lg text-display-lg text-white">75%</span>
+<span class="block font-label-sm text-label-sm text-error mt-1">悲观预期</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-auto">
+<div class="bg-black/20 p-3 rounded border border-white/5">
+<p class="font-label-sm text-label-sm text-white/50 mb-1">主流智库定调</p>
+<p class="font-body-md text-body-md text-white">结构性脱钩加速</p>
+</div>
+<div class="bg-black/20 p-3 rounded border border-white/5">
+<p class="font-label-sm text-label-sm text-white/50 mb-1">军事情报分析师</p>
+<p class="font-body-md text-body-md text-white">区域代理人战争风险</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 right-0 left-0 md:left-64 flex justify-between items-center px-6 z-50 bg-black/20 backdrop-blur-md border-t border-white/5 h-10 shadow-none">
+<span class="font-label-sm text-label-sm text-on-surface">© 2024 NEXUS 地缘政治情报。所有系统运行正常。</span>
+<div class="hidden md:flex gap-6">
+<a class="text-on-surface-variant/50 hover:text-on-surface transition-colors opacity-80 hover:opacity-100 font-label-sm text-label-sm text-on-surface-variant/50" href="#">安全协议</a>
+<a class="text-on-surface-variant/50 hover:text-on-surface transition-colors opacity-80 hover:opacity-100 font-label-sm text-label-sm text-on-surface-variant/50" href="#">交战规则</a>
+<a class="text-on-surface-variant/50 hover:text-on-surface transition-colors opacity-80 hover:opacity-100 font-label-sm text-label-sm text-on-surface-variant/50" href="#">系统状态</a>
+</div>
+</footer>
+</body></html>

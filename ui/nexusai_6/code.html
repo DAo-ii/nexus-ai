@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NexusAI 全球态势感知与投资中枢</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Hanken+Grotesk:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container": "#1d2023",
+                        "on-primary-fixed": "#07006c",
+                        "on-tertiary": "#4f2500",
+                        "on-primary": "#1000a9",
+                        "surface-container-highest": "#323539",
+                        "on-surface": "#e1e2e7",
+                        "surface": "#111417",
+                        "tertiary-container": "#d97721",
+                        "on-tertiary-fixed-variant": "#703700",
+                        "tertiary": "#ffb783",
+                        "secondary-fixed": "#f0dbff",
+                        "surface-container-high": "#282a2e",
+                        "on-error-container": "#ffdad6",
+                        "on-surface-variant": "#c7c4d7",
+                        "on-secondary": "#490080",
+                        "on-tertiary-fixed": "#301400",
+                        "surface-dim": "#111417",
+                        "error-container": "#93000a",
+                        "outline": "#908fa0",
+                        "on-primary-container": "#0d0096",
+                        "on-secondary-container": "#d6a9ff",
+                        "on-tertiary-container": "#452000",
+                        "surface-bright": "#37393d",
+                        "surface-container-lowest": "#0c0e12",
+                        "on-secondary-fixed": "#2c0051",
+                        "inverse-on-surface": "#2e3134",
+                        "background": "#05070A", // Custom midnight blue
+                        "primary": "#c0c1ff",
+                        "outline-variant": "#464554",
+                        "on-background": "#e1e2e7",
+                        "secondary-container": "#6f00be",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "inverse-surface": "#e1e2e7",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "surface-tint": "#c0c1ff",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#191c1f",
+                        "secondary-fixed-dim": "#ddb7ff",
+                        "secondary": "#ddb7ff",
+                        "on-error": "#690005",
+                        "primary-container": "#8083ff",
+                        "tertiary-fixed": "#ffdcc5",
+                        "primary-fixed": "#e1e0ff",
+                        "tertiary-fixed-dim": "#ffb783",
+                        "surface-variant": "#323539",
+                        "on-secondary-fixed-variant": "#6900b3",
+                        "inverse-primary": "#494bd6"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "margin-mobile": "1rem",
+                        "margin-desktop": "2rem",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "gutter": "1.5rem"
+                    },
+                    fontFamily: {
+                        "display-lg": ["Sora"],
+                        "headline-lg-mobile": ["Sora"],
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "body-md": ["JetBrains Mono"],
+                        "data-lg": ["JetBrains Mono"],
+                        "label-sm": ["Hanken Grotesk"]
+                    },
+                    fontSize: {
+                        "display-lg": ["48px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-lg-mobile": ["24px", { lineHeight: "1.2", fontWeight: "600" }],
+                        "headline-lg": ["32px", { lineHeight: "1.2", fontWeight: "600" }],
+                        "headline-md": ["24px", { lineHeight: "1.3", fontWeight: "500" }],
+                        "body-md": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+                        "data-lg": ["20px", { lineHeight: "1.4", letterSpacing: "-0.01em", fontWeight: "500" }],
+                        "label-sm": ["12px", { lineHeight: "1.0", letterSpacing: "0.05em", fontWeight: "600" }]
+                    },
+                    boxShadow: {
+                        'glow-primary': '0 0 15px rgba(192, 193, 255, 0.15)',
+                        'glow-error': '0 0 15px rgba(255, 180, 171, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #05070A;
+            color: #e1e2e7;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+            z-index: 0;
+            filter: invert(100%) hue-rotate(180deg) brightness(80%) contrast(130%) grayscale(20%);
+            opacity: 0.6;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #c0c1ff, #ddb7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 180, 171, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(255, 180, 171, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 180, 171, 0); }
+        }
+
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+            white-space: nowrap;
+        }
+        
+        .ticker {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-body-md text-body-md">
+<!-- Background Map Layer -->
+<div id="map"></div>
+<!-- UI Overlay Layer -->
+<div class="relative z-10 flex flex-col h-full w-full pointer-events-none">
+<!-- TopAppBar (From JSON, adapted) -->
+<header class="bg-white/5 backdrop-blur-md border-b border-white/10 shadow-glow-primary flex justify-between items-center w-full px-margin-desktop h-16 z-50 pointer-events-auto shrink-0">
+<div class="flex items-center gap-6">
+<span class="font-headline-lg text-headline-lg font-bold tracking-tighter text-gradient">NexusAI</span>
+<nav class="hidden md:flex gap-8 ml-8">
+<a class="font-label-sm text-label-sm text-primary border-b-2 border-primary pb-1" href="#">策略分析</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">物流动态</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">趋势预测</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">资产配置</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex gap-4 mr-6">
+<div class="flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant">全球地缘波动指数</span>
+<span class="font-data-lg text-data-lg text-error">84.2 <i class="inline w-4 h-4" data-lucide="trending-up"></i></span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant">AI置信度</span>
+<span class="font-data-lg text-data-lg text-primary">96.8%</span>
+</div>
+</div>
+<button class="text-on-surface hover:text-primary transition-colors duration-300 scale-95 active:scale-90"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-on-surface hover:text-primary transition-colors duration-300 scale-95 active:scale-90"><span class="material-symbols-outlined">settings</span></button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-white/10 ml-2">
+<img alt="首席分析师头像" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9PM_ci0QioGFjAOaDESoEBUFx7IeFWwfw7owdRZs2ExejJgbLA9z2CDIJ7ceQvSdTc4Rrdc1PRjVTkGLXjfmGmCyNzf_JtuvwsStgEUeZaoG3HyXL2JHw-z0xU6xVRJ50iGn-LkQkd4UYA_fQCOi4R6AbnAu9XYV0VCAwnMsLiCzEVGGPPn98W97EoW8bnjAmFulr9pYZpyjxPQ8XhUr9uAMSq9ej72ZOgji6GnRHOZ32TcVc8b1BPmzxpSWYIcvtVnLVeH9iBRt7"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex overflow-hidden w-full max-w-container-max mx-auto p-gutter gap-gutter pointer-events-none">
+<!-- Left Panel: Geopolitical Awareness -->
+<aside class="w-80 flex flex-col gap-4 pointer-events-auto h-full overflow-y-auto">
+<div class="glass-panel rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-center justify-between border-b border-white/10 pb-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">态势雷达</h2>
+<span class="material-symbols-outlined text-primary">radar</span>
+</div>
+<!-- Alert Items -->
+<div class="flex flex-col gap-3">
+<div class="glass-card rounded-lg p-3 hover:border-error/50 hover:bg-error/10 transition-all cursor-pointer group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-error pulse-dot"></div>
+<span class="font-label-sm text-label-sm text-error">严重风险 • 中东地区</span>
+</div>
+<p class="font-body-md text-sm text-on-surface group-hover:text-white">红海航线受阻，布伦特原油期货看涨期权隐含波动率飙升。</p>
+</div>
+<div class="glass-card rounded-lg p-3 hover:border-tertiary/50 hover:bg-tertiary/10 transition-all cursor-pointer group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-label-sm text-label-sm text-tertiary">预警提示 • 东欧地区</span>
+</div>
+<p class="font-body-md text-sm text-on-surface group-hover:text-white">基础设施遭袭，农产品供应链预警等级上调至琥珀色。</p>
+</div>
+<div class="glass-card rounded-lg p-3 hover:border-primary/50 hover:bg-primary/10 transition-all cursor-pointer group">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<span class="font-label-sm text-label-sm text-primary">持续关注 • 苏丹地区</span>
+</div>
+<p class="font-body-md text-sm text-on-surface group-hover:text-white">局部冲突加剧，周边区域物流成本上浮模型启动。</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center Spacer for Map Visibility -->
+<div class="flex-1 pointer-events-none"></div>
+<!-- Right Panel: Market & Intel Tabs -->
+<aside class="w-96 flex flex-col pointer-events-auto h-full glass-panel rounded-xl overflow-hidden">
+<!-- Tabs -->
+<div class="flex border-b border-white/10 bg-black/20">
+<button class="flex-1 py-3 px-2 font-label-sm text-label-sm text-primary border-b-2 border-primary bg-primary/10 transition-colors" onclick="switchTab('tab1', this)">宏观大盘</button>
+<button class="flex-1 py-3 px-2 font-label-sm text-label-sm text-on-surface-variant hover:bg-white/5 transition-colors" onclick="switchTab('tab2', this)">深度投资预测</button>
+<button class="flex-1 py-3 px-2 font-label-sm text-label-sm text-on-surface-variant hover:bg-white/5 transition-colors" onclick="switchTab('tab3', this)">实时情报流</button>
+</div>
+<!-- Tab Contents -->
+<div class="flex-1 overflow-y-auto p-4 relative">
+<!-- Tab 1: 宏观大盘 -->
+<div class="flex flex-col gap-4" id="tab1">
+<div class="glass-card rounded-lg p-4">
+<div class="flex justify-between items-end mb-2">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">标普500波动率 (VIX)</span>
+<span class="font-data-lg text-data-lg text-on-surface">14.25</span>
+</div>
+<span class="font-body-md text-sm text-primary">+2.4%</span>
+</div>
+<!-- Mock Sparkline -->
+<div class="h-8 w-full bg-white/5 rounded relative overflow-hidden">
+<div class="absolute bottom-0 left-0 h-1/2 w-full bg-gradient-to-t from-primary/20 to-transparent"></div>
+<svg class="absolute w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0,80 Q20,20 40,60 T80,40 T100,50" fill="none" stroke="#c0c1ff" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="glass-card rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant block mb-1">布伦特原油</span>
+<span class="font-data-lg text-[18px] text-error block">$82.40</span>
+<span class="font-label-sm text-[10px] text-error">+1.2%</span>
+</div>
+<div class="glass-card rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant block mb-1">现货黄金 (盎司)</span>
+<span class="font-data-lg text-[18px] text-primary block">$2,345.10</span>
+<span class="font-label-sm text-[10px] text-primary">+0.4%</span>
+</div>
+</div>
+</div>
+<!-- Tab 2: 深度投资预测 (Hidden by default) -->
+<div class="hidden flex-col gap-4" id="tab2">
+<div class="glass-card rounded-lg p-4 border-l-4 border-l-primary">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-headline-md text-lg text-on-surface">XOM (埃克森美孚)</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">能源板块</span>
+</div>
+<span class="px-2 py-1 bg-primary/20 text-primary rounded font-label-sm text-[10px]">强烈看涨</span>
+</div>
+<div class="mt-4 pt-3 border-t border-white/5">
+<span class="font-label-sm text-label-sm text-on-surface-variant block mb-2">AI 深度归因分析</span>
+<ul class="font-body-md text-sm text-on-surface space-y-2">
+<li class="flex items-center gap-2"><i class="w-4 h-4 text-primary" data-lucide="check-circle"></i> 红海事件推升远期溢价</li>
+<li class="flex items-center gap-2"><i class="w-4 h-4 text-primary" data-lucide="check-circle"></i> 欧洲替代能源缺口扩大</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Tab 3: 实时情报流 (Hidden by default) -->
+<div class="hidden flex-col gap-0 relative" id="tab3">
+<div class="absolute left-[15px] top-0 bottom-0 w-px bg-white/10 z-0"></div>
+<div class="relative z-10 flex gap-4 p-3 hover:bg-white/5 rounded-lg transition-colors group">
+<div class="w-8 h-8 rounded-full bg-error/20 flex items-center justify-center shrink-0 border border-error/30">
+<i class="w-4 h-4 text-error" data-lucide="alert-triangle"></i>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-sm text-[10px] text-on-surface-variant">10:42 (UTC)</span>
+<span class="px-2 py-0.5 bg-error/20 text-error rounded font-label-sm text-[9px]">利空</span>
+</div>
+<p class="font-body-md text-sm text-on-surface group-hover:text-white">苏丹港口装卸业务因罢工无限期停滞。</p>
+</div>
+</div>
+<div class="relative z-10 flex gap-4 p-3 hover:bg-white/5 rounded-lg transition-colors group">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 border border-primary/30">
+<i class="w-4 h-4 text-primary" data-lucide="zap"></i>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-sm text-[10px] text-on-surface-variant">09:15 (UTC)</span>
+<span class="px-2 py-0.5 bg-primary/20 text-primary rounded font-label-sm text-[9px]">利多</span>
+</div>
+<p class="font-body-md text-sm text-on-surface group-hover:text-white">北美防御承包商获新一轮采购订单预告。</p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Ticker -->
+<footer class="bg-black/40 backdrop-blur-md border-t border-white/5 h-8 flex items-center shrink-0 z-50 pointer-events-auto overflow-hidden">
+<div class="ticker-wrap h-full flex items-center">
+<div class="ticker font-body-md text-sm text-on-surface-variant px-4">
+<span class="mx-8 text-primary">NEXUS AI 系统状态：正常运行</span>
+<span class="mx-8">|</span>
+<span class="mx-8 text-error">警报：中东地区波动率上升 14%</span>
+<span class="mx-8">|</span>
+<span class="mx-8 text-on-surface">市场快讯：亚洲股市涨跌互现</span>
+<span class="mx-8">|</span>
+<span class="mx-8 text-tertiary">关注点：欧洲能源储备情况</span>
+<!-- Repeat for smooth scroll -->
+<span class="mx-8 text-primary">NEXUS AI 系统状态：正常运行</span>
+<span class="mx-8">|</span>
+<span class="mx-8 text-error">警报：中东地区波动率上升 14%</span>
+</div>
+</div>
+</footer>
+</div>
+<script>
+        lucide.createIcons();
+
+        // Simple Tab Logic
+        function switchTab(tabId, btn) {
+            // Hide all tabs
+            document.getElementById('tab1').classList.add('hidden');
+            document.getElementById('tab1').classList.remove('flex');
+            document.getElementById('tab2').classList.add('hidden');
+            document.getElementById('tab2').classList.remove('flex');
+            document.getElementById('tab3').classList.add('hidden');
+            document.getElementById('tab3').classList.remove('flex');
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('flex');
+
+            // Reset buttons
+            const buttons = btn.parentElement.children;
+            for(let i=0; i<buttons.length; i++) {
+                buttons[i].classList.remove('text-primary', 'border-b-2', 'border-primary', 'bg-primary/10');
+                buttons[i].classList.add('text-on-surface-variant', 'hover:bg-white/5');
+            }
+
+            // Highlight selected button
+            btn.classList.remove('text-on-surface-variant', 'hover:bg-white/5');
+            btn.classList.add('text-primary', 'border-b-2', 'border-primary', 'bg-primary/10');
+        }
+
+        // Initialize MapLibre
+        const map = new maplibregl.Map({
+            container: 'map',
+            style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+            center: [30, 25], // Centered roughly between Europe/Africa/Middle East
+            zoom: 2,
+            attributionControl: false,
+            interactive: false // Background only
+        });
+
+        map.on('load', () => {
+            // Placeholder logic for adding borders. In a full implementation, you'd fetch the geojson and add it as a source/layer.
+            // map.addSource('countries', { type: 'geojson', data: 'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson' });
+            // map.addLayer({ ... })
+        });
+    </script>
+</body></html>

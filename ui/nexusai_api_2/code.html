@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>情报归档与 API 管理</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#d97721",
+                        "primary-fixed": "#e1e0ff",
+                        "on-primary": "#1000a9",
+                        "inverse-primary": "#494bd6",
+                        "primary": "#c0c1ff",
+                        "on-primary-fixed": "#07006c",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#ddb7ff",
+                        "on-primary-container": "#0d0096",
+                        "outline-variant": "#464554",
+                        "secondary-fixed": "#f0dbff",
+                        "tertiary": "#ffb783",
+                        "on-error": "#690005",
+                        "surface-container-low": "#191c1f",
+                        "tertiary-fixed": "#ffdcc5",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#111417",
+                        "on-secondary-fixed-variant": "#6900b3",
+                        "on-secondary-fixed": "#2c0051",
+                        "surface-container-lowest": "#0c0e12",
+                        "inverse-on-surface": "#2e3134",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "on-tertiary-fixed-variant": "#703700",
+                        "surface-container-high": "#282a2e",
+                        "on-background": "#e1e2e7",
+                        "outline": "#908fa0",
+                        "on-secondary-container": "#d6a9ff",
+                        "on-tertiary-container": "#452000",
+                        "tertiary-fixed-dim": "#ffb783",
+                        "secondary-container": "#6f00be",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "surface-tint": "#c0c1ff",
+                        "on-tertiary-fixed": "#301400",
+                        "inverse-surface": "#e1e2e7",
+                        "surface-container-highest": "#323539",
+                        "surface-container": "#1d2023",
+                        "on-surface-variant": "#c7c4d7",
+                        "on-tertiary": "#4f2500",
+                        "on-secondary": "#490080",
+                        "surface-dim": "#111417",
+                        "primary-container": "#8083ff",
+                        "error-container": "#93000a",
+                        "secondary": "#ddb7ff",
+                        "background": "#111417",
+                        "surface-variant": "#323539",
+                        "surface-bright": "#37393d",
+                        "on-surface": "#e1e2e7",
+                        "nexus-bg": "#05070A",
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "container-max": "1440px",
+                        "margin-mobile": "1rem",
+                        "margin-desktop": "2rem",
+                        "gutter": "1.5rem"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Sora"],
+                        "headline-lg": ["Sora"],
+                        "body-md": ["JetBrains Mono"],
+                        "display-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "data-lg": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "data-lg": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "500" }]
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(192, 193, 255, 0.15)',
+                        'glow-primary': '0 0 8px #c0c1ff',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #05070A;
+            background-image: radial-gradient(circle at 80% -20%, rgba(111, 0, 190, 0.15) 0%, transparent 40%),
+                              radial-gradient(circle at -20% 120%, rgba(73, 75, 214, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-image: linear-gradient(to bottom right, rgba(255, 255, 255, 0.05), transparent);
+        }
+
+        .glass-popover {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .code-block {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased overflow-x-hidden selection:bg-primary/30">
+<!-- TopNavBar -->
+<header class="fixed top-0 flex justify-between items-center w-full px-margin-desktop h-16 z-50 bg-white/5 backdrop-blur-md text-primary border-b border-white/10 shadow-glow">
+<div class="flex items-center gap-8">
+<span class="font-headline-lg text-headline-lg font-bold tracking-tighter text-on-surface">神谕系统</span>
+<nav class="hidden md:flex gap-6 h-full items-center">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all flex h-full items-center" href="#">平流层</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all flex h-full items-center" href="#">物流</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-300 scale-95 active:scale-90 transition-all flex h-full items-center" href="#">预测</a>
+<a class="font-label-sm text-label-sm text-primary border-b-2 border-primary pb-1 flex h-full items-center flex-col justify-center" href="#">资产</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center bg-black/20 rounded-full px-4 py-2 border border-white/10 focus-within:border-primary/50 focus-within:shadow-glow transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2" data-weight="fill" style="font-variation-settings: 'FILL' 1;">search</span>
+<input class="bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 w-48 focus:ring-0 p-0 text-sm" placeholder="搜索参数..." type="text"/>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-300">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-300">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-white/20 ml-2">
+<img alt="Chief Analyst Avatar" class="w-full h-full object-cover" data-alt="A futuristic professional portrait of a chief analyst in a high-tech control room environment. Dark, moody lighting with neon blue accents reflecting on their face. The style is hyper-realistic and cinematic, fitting a cutting-edge global intelligence platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4PyQZTgI_hx8lqeIUukCGA5n1pEAdBO8n3nF7EYvEPGmDVPcjwbpEvSZcwqhZ_Xr_n1TIzgxukj8aZwv1IB9-r9dSLsSyC3EqnRaXQpEzxgEaJTI19tUr4vK4E9unckn3NHgyb4QCTvl2i5X8mhCuxcBW9rXZElVE_y8P3oOG98ngiLY-Lma_cLMHHdkodpFO2f7ckk195rYwLsqtV6d7K6IxKLIg2TJxK81i3XNn8R5OCyYJTLACV2X7UKKzw2L2UyGXBpPwWL6A"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 bottom-0 flex flex-col z-40 bg-white/5 backdrop-blur-lg text-primary border-r border-white/10 shadow-glow h-full w-64 ease-in-out duration-200">
+<div class="p-6 border-b border-white/5">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-lg bg-black/30 border border-primary/30 flex items-center justify-center">
+<span class="w-3 h-3 rounded-full bg-primary animate-pulse shadow-glow-primary"></span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary text-sm leading-none mb-1">全球核心</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant/70 text-[10px]">V0.98.4-BETA</span>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary font-label-sm text-label-sm py-2 rounded-md hover:bg-primary/90 transition-colors relative overflow-hidden group">
+<div class="absolute top-0 inset-x-0 h-px bg-white/50 opacity-50"></div>
+                启动协议
+            </button>
+</div>
+<nav class="flex-1 py-4 overflow-y-auto">
+<ul class="space-y-1 px-2">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-md text-on-surface-variant hover:bg-white/10 hover:text-white transition-all font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">public</span>
+                        态势
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-md text-on-surface-variant hover:bg-white/10 hover:text-white transition-all font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">monitoring</span>
+                        分析
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-md text-on-surface-variant hover:bg-white/10 hover:text-white transition-all font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+                        市场
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-md text-on-surface-variant hover:bg-white/10 hover:text-white transition-all font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+                        情报
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-md text-primary border-r-2 border-primary bg-primary/10 transition-all font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">database</span>
+                        归档
+                    </a>
+</li>
+</ul>
+</nav>
+<div class="p-4 border-t border-white/5">
+<ul class="space-y-1">
+<li>
+<a class="flex items-center gap-3 px-4 py-2 rounded-md text-on-surface-variant hover:bg-white/10 hover:text-white transition-all font-label-sm text-label-sm opacity-70" href="#">
+<span class="material-symbols-outlined text-[16px]">help</span>
+                        支持
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 rounded-md text-on-surface-variant hover:bg-white/10 hover:text-white transition-all font-label-sm text-label-sm opacity-70" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span>
+                        日志
+                    </a>
+</li>
+</ul>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 pt-16 min-h-screen p-margin-desktop">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-2">系统资源与智库存档</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">访问历史数据集并集成核心功能。</p>
+</div>
+<!-- Contextual Header Action -->
+<div class="glass-popover px-4 py-2 rounded-lg flex items-center gap-3">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-tertiary-container">API 状态：最佳</span>
+</div>
+</div>
+<div class="flex flex-col lg:flex-row gap-6">
+<!-- Left Column: Intelligence Archive (60%) -->
+<section class="lg:w-3/5 flex flex-col gap-6">
+<!-- Search & Filter Bar -->
+<div class="glass-panel rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-center bg-black/30 rounded-lg px-4 py-3 border border-white/10 focus-within:border-primary/50 focus-within:shadow-glow transition-all">
+<span class="material-symbols-outlined text-on-surface-variant mr-3">search</span>
+<input class="bg-transparent border-none outline-none font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 w-full focus:ring-0 p-0" placeholder="查询档案数据库..." type="text"/>
+<button class="ml-3 text-primary hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined">mic</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant mr-2">过滤条件：</span>
+<button class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 font-label-sm text-label-sm text-on-surface hover:bg-white/10 transition-colors flex items-center gap-1">
+                            地区 <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-error/10 border border-error/20 font-label-sm text-label-sm text-error hover:bg-error/20 transition-colors flex items-center gap-1">
+                            风险：高 <span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 font-label-sm text-label-sm text-on-surface hover:bg-white/10 transition-colors flex items-center gap-1">
+                            资产影响 <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Archive List -->
+<div class="flex flex-col gap-4">
+<!-- Report Card 1 -->
+<div class="glass-panel rounded-xl p-6 group hover:border-primary/30 transition-colors cursor-pointer relative overflow-hidden">
+<div class="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary">arrow_forward</span>
+</div>
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="bg-error/20 text-error px-2 py-0.5 rounded font-label-sm text-label-sm text-[10px]">严重</div>
+<span class="font-data-lg text-data-lg text-on-surface-variant text-sm">ARCH-2023-04A</span>
+</div>
+<span class="font-body-md text-body-md text-sm text-on-surface-variant/50">2023年3月24日</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2 group-hover:text-primary transition-colors">苏伊士运河堵塞分析</h3>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm mb-4 line-clamp-2 w-11/12">对长赐号事件后全球供应链中断的全面审查。包括对欧洲制造业领域的次级影响建模。</p>
+<div class="flex gap-2">
+<span class="px-2.5 py-1 rounded-md bg-black/20 border border-white/5 font-label-sm text-label-sm text-on-surface-variant text-[11px]">物流</span>
+<span class="px-2.5 py-1 rounded-md bg-black/20 border border-white/5 font-label-sm text-label-sm text-on-surface-variant text-[11px]">欧洲、中东和非洲</span>
+<span class="px-2.5 py-1 rounded-md bg-black/20 border border-white/5 font-label-sm text-label-sm text-on-surface-variant text-[11px]">-4.2% 指数预估</span>
+</div>
+</div>
+<!-- Report Card 2 -->
+<div class="glass-panel rounded-xl p-6 group hover:border-primary/30 transition-colors cursor-pointer relative overflow-hidden">
+<div class="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary">arrow_forward</span>
+</div>
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="bg-tertiary/20 text-tertiary px-2 py-0.5 rounded font-label-sm text-label-sm text-[10px]">升高</div>
+<span class="font-data-lg text-data-lg text-on-surface-variant text-sm">ARCH-2023-11F</span>
+</div>
+<span class="font-body-md text-body-md text-sm text-on-surface-variant/50">2023年11月12日</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2 group-hover:text-primary transition-colors">锂市场波动报告</h3>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm mb-4 line-clamp-2 w-11/12">评估在南美地缘政治紧张局势和电动汽车产量预测变化的情况下，电池金属现货价格的波动。</p>
+<div class="flex gap-2">
+<span class="px-2.5 py-1 rounded-md bg-black/20 border border-white/5 font-label-sm text-label-sm text-on-surface-variant text-[11px]">商品</span>
+<span class="px-2.5 py-1 rounded-md bg-black/20 border border-white/5 font-label-sm text-label-sm text-on-surface-variant text-[11px]">拉美</span>
+</div>
+</div>
+<button class="w-full py-4 glass-panel rounded-xl font-label-sm text-label-sm text-primary hover:bg-white/10 transition-colors text-center">
+                        加载更多记录
+                    </button>
+</div>
+</section>
+<!-- Right Column: API Management (40%) -->
+<section class="lg:w-2/5 flex flex-col gap-6">
+<!-- Connection Status -->
+<div class="glass-panel rounded-xl p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+<div class="flex items-center justify-between mb-6 relative z-10">
+<h2 class="font-headline-md text-headline-md text-on-surface">Nexus 核心 API</h2>
+<span class="material-symbols-outlined text-primary">api</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm mb-6 relative z-10">将实时预测模型和查询历史数据集直接集成到您的专有基础架构中。</p>
+<button class="w-full bg-primary/10 border border-primary/50 text-primary font-label-sm text-label-sm py-3 rounded-lg hover:bg-primary/20 transition-all shadow-glow flex items-center justify-center gap-2 relative z-10 group">
+<span class="material-symbols-outlined text-[18px] group-hover:rotate-180 transition-transform duration-500">sync_alt</span>
+                        API 连接
+                    </button>
+</div>
+<!-- Key Management -->
+<div class="glass-panel rounded-xl p-6 flex flex-col gap-4">
+<h3 class="font-label-sm text-label-sm text-on-surface-variant border-b border-white/10 pb-2">身份验证密钥</h3>
+<div class="bg-black/30 rounded-lg p-3 border border-white/5 flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface mb-1 text-[11px]">生产密钥</div>
+<div class="font-data-lg text-data-lg text-primary text-sm flex items-center gap-2">
+                                nx_prod_*********************
+                                <span class="material-symbols-outlined text-[14px] text-on-surface-variant cursor-pointer hover:text-white">visibility</span>
+</div>
+</div>
+<button class="p-2 hover:bg-white/10 rounded-md transition-colors text-on-surface-variant hover:text-white">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+<div class="bg-black/30 rounded-lg p-3 border border-white/5 flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface mb-1 text-[11px]">预发密钥</div>
+<div class="font-data-lg text-data-lg text-secondary text-sm flex items-center gap-2">
+                                nx_test_*********************
+                                <span class="material-symbols-outlined text-[14px] text-on-surface-variant cursor-pointer hover:text-white">visibility</span>
+</div>
+</div>
+<button class="p-2 hover:bg-white/10 rounded-md transition-colors text-on-surface-variant hover:text-white">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Documentation Snippet -->
+<div class="glass-panel rounded-xl p-6 flex-1 flex flex-col">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-label-sm text-label-sm text-on-surface-variant">实时接口文档</h3>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">open_in_new</span>
+</div>
+<div class="code-block rounded-lg p-4 flex-1 font-body-md text-body-md text-sm text-on-surface-variant overflow-x-auto">
+<pre><code><span class="text-tertiary">curl</span> -X GET \
+  <span class="text-secondary">"https://api.nexus.global/v2/archive?query=Suez&amp;risk=high"</span> \
+  -H <span class="text-secondary">"Authorization: Bearer nx_prod_..."</span> \
+  -H <span class="text-secondary">"Content-Type: application/json"</span>
+
+<span class="text-outline-variant"># 响应示例</span>
+{
+  <span class="text-primary">"status"</span>: <span class="text-tertiary">200</span>,
+  <span class="text-primary">"data"</span>: [
+    {
+      <span class="text-primary">"id"</span>: <span class="text-secondary">"ARCH-2023-04A"</span>,
+      <span class="text-primary">"confidence"</span>: <span class="text-tertiary">0.94</span>
+    }
+  ]
+}</code></pre>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 right-0 left-64 flex justify-between items-center px-6 z-50 bg-black/20 backdrop-blur-md text-tertiary font-label-sm text-label-sm h-10 border-t border-white/5 flat no shadows">
+<span class="text-on-surface-variant/50">© 2024 NEXUS 地缘政治情报。所有系统运行正常。</span>
+<div class="flex gap-4">
+<a class="text-on-surface-variant/50 hover:text-on-surface transition-colors opacity-80 hover:opacity-100" href="#">安全协议</a>
+<a class="text-on-surface-variant/50 hover:text-on-surface transition-colors opacity-80 hover:opacity-100" href="#">参与条款</a>
+<a class="text-tertiary font-bold hover:text-on-surface transition-colors opacity-80 hover:opacity-100" href="#">系统状态</a>
+</div>
+</footer>
+</body></html>
