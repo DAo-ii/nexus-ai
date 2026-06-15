@@ -1,0 +1,221 @@
+/* NexusAI 加载动画样式 */
+
+#nexus-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: all;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#nexus-loading-overlay.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nexus-loading-backdrop {
+  width: 100%;
+  height: 100%;
+  background: #08090d;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.nexus-loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  z-index: 10;
+}
+
+.nexus-logo-container {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nexus-logo-ring {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border: 2px solid rgba(99, 102, 241, 0.3);
+  border-top: 2px solid #6366f1;
+  border-radius: 50%;
+  animation: nexus-spin 2s linear infinite;
+}
+
+.nexus-logo-ring-2 {
+  width: 60px;
+  height: 60px;
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-top: 2px solid #8b5cf6;
+  animation: nexus-spin-reverse 1.5s linear infinite;
+}
+
+.nexus-logo-core {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: nexus-logo-pulse 2s ease-in-out infinite;
+}
+
+.nexus-logo-text {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.nexus-loading-title {
+  color: #f1f5f9;
+  font-size: 32px;
+  font-weight: 700;
+  font-family: 'Inter', -apple-system, sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.nexus-loading-subtitle {
+  color: #94a3b8;
+  font-size: 14px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+.nexus-progress-container {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nexus-progress-track {
+  height: 3px;
+  background: rgba(99, 102, 241, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.nexus-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.nexus-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nexus-status-text {
+  color: #94a3b8;
+  font-size: 12px;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.nexus-progress-percent {
+  color: #6366f1;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.nexus-loading-modules {
+  display: flex;
+  gap: 24px;
+  margin-top: 8px;
+}
+
+.nexus-module-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  transition: color 0.3s ease;
+}
+
+.nexus-module-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #334155;
+  transition: background 0.3s ease;
+}
+
+.nexus-module-item.active .nexus-module-dot {
+  background: #6366f1;
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+  animation: nexus-dot-pulse 1s ease-in-out infinite;
+}
+
+.nexus-module-item.active {
+  color: #e2e8f0;
+}
+
+.nexus-module-item.done .nexus-module-dot {
+  background: #10b981;
+}
+
+.nexus-module-item.done {
+  color: #10b981;
+}
+
+.nexus-scan-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.3), transparent);
+  animation: nexus-scan 3s linear infinite;
+  z-index: 5;
+}
+
+@keyframes nexus-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes nexus-spin-reverse {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes nexus-logo-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes nexus-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes nexus-scan {
+  0% { transform: translateY(-100vh); }
+  100% { transform: translateY(100vh); }
+}

@@ -74,7 +74,7 @@ export async function fetchEconomicNews(): Promise<EconomicNews[]> {
     .slice(0, 150);
 }
 
-// Fetch from GDELT with more queries
+// Fetch from GDELT through backend proxy
 async function fetchFromGDELT(): Promise<EconomicNews[]> {
   const queries = [
     // 经济类
@@ -83,148 +83,106 @@ async function fetchFromGDELT(): Promise<EconomicNews[]> {
     'stock market OR wall street OR investing OR 股市 OR 投资 OR 股票',
     'central bank OR interest rate OR monetary policy OR 央行 OR 利率 OR 货币',
     'oil price OR energy OR crude oil OR 能源 OR 石油 OR 天然气',
-    'unemployment OR jobs OR employment OR 失业 OR 就业 OR 劳动力',
-    'consumer spending OR retail sales OR 消费 OR 零售',
-    'manufacturing OR industrial production OR 制造业 OR 工业',
-    'supply chain OR logistics OR 供应链 OR 物流',
-    'GDP growth OR economic outlook OR 经济增长 OR 经济前景',
     // 政治类
     'geopolitics OR political crisis OR sanctions OR 地缘政治 OR 制裁 OR 政治',
     'election OR government OR policy OR 选举 OR 政府 OR 政策',
-    'summit OR diplomacy OR treaty OR 峰会 OR 外交 OR 条约',
-    'parliament OR congress OR legislation OR 议会 OR 国会 OR 立法',
-    'president OR prime minister OR 总统 OR 总理 OR 首相',
-    'protest OR demonstration OR 抗议 OR 示威 OR 游行',
-    'corruption OR scandal OR 腐败 OR 丑闻',
     // 地区类
     'China economy OR Chinese market OR 中国经济 OR 中国贸易',
     'US economy OR American market OR 美国经济 OR 美联储',
     'European economy OR EU market OR 欧洲经济 OR 欧盟',
-    'Japan economy OR Japanese market OR 日本经济 OR 日本央行',
-    'India economy OR Indian market OR 印度经济',
-    'Middle East oil OR OPEC OR 中东石油 OR 欧佩克',
-    'Russia economy OR Russian market OR 俄罗斯经济',
-    'Brazil economy OR Latin America OR 巴西经济 OR 拉美',
-    'Africa economy OR African development OR 非洲经济',
-    'ASEAN OR Southeast Asia OR 东盟 OR 东南亚',
-    'Korea economy OR Korean market OR 韩国经济',
-    'UK economy OR British market OR 英国经济',
-    'German economy OR German market OR 德国经济',
-    // 科技类（增加）
+    // 科技类
     'semiconductor OR chip OR 半导体 OR 芯片 OR 集成电路',
     'artificial intelligence OR AI OR 人工智能 OR 机器学习 OR 深度学习',
     'electric vehicle OR EV OR 新能源 OR 电动汽车 OR 特斯拉',
-    'cryptocurrency OR bitcoin OR blockchain OR 加密货币 OR 比特币 OR 区块链',
-    'real estate OR housing OR property OR 房地产 OR 房价 OR 住房',
-    '5G OR telecommunications OR 5G OR 电信 OR 通信',
-    'cloud computing OR data center OR 云计算 OR 数据中心',
-    'quantum computing OR 量子计算',
-    'robotics OR automation OR 机器人 OR 自动化',
-    'biotech OR pharmaceutical OR 生物科技 OR 制药 OR 医药',
-    'space OR satellite OR aerospace OR 航天 OR 卫星 OR 航空',
-    'cybersecurity OR hacking OR 网络安全 OR 黑客',
-    'social media OR metaverse OR 社交媒体 OR 元宇宙',
-    'renewable energy OR solar OR wind OR 可再生能源 OR 太阳能 OR 风能',
-    'nuclear energy OR 核能 OR 核电',
-    'startup OR venture capital OR 创业 OR 风险投资',
-    'IPO OR initial public offering OR 首次公开募股 OR 上市',
-    'tech layoffs OR tech hiring OR 科技裁员 OR 科技招聘',
-    'Apple OR Google OR Microsoft OR Amazon OR Meta OR 苹果 OR 谷歌 OR 微软',
-    'NVIDIA OR AMD OR Intel OR 英伟达 OR 英特尔',
-    'Tesla OR BYD OR 特斯拉 OR 比亚迪',
-    'Samsung OR TSMC OR 三星 OR 台积电',
-    'ChatGPT OR OpenAI OR 大模型 OR 生成式AI',
-    'autonomous driving OR self-driving OR 自动驾驶 OR 无人驾驶',
-    'Internet of Things OR IoT OR 物联网',
-    'digital currency OR digital yuan OR 数字货币 OR 数字人民币',
-    'e-commerce OR online retail OR 电子商务 OR 网上零售',
-    'gaming OR esports OR 游戏 OR 电子竞技',
-    'streaming OR video platform OR 流媒体 OR 视频平台',
-    'electric battery OR battery technology OR 电池 OR 电池技术',
-    'chip shortage OR semiconductor supply OR 芯片短缺 OR 半导体供应',
-    'data privacy OR GDPR OR 数据隐私',
-    'antitrust OR monopoly OR 反垄断',
     // 国际关系
     'NATO OR military OR 北约 OR 军事',
-    'United Nations OR UN OR 联合国',
-    'BRICS OR 金砖',
-    'G7 OR G20',
-    'World Bank OR IMF OR 世界银行 OR 国际货币基金',
-    'WTO OR World Trade Organization OR 世贸组织',
-    'WHO OR World Health Organization OR 世界卫生组织',
     'climate change OR global warming OR 气候变暖 OR 碳排放',
-    'Paris Agreement OR carbon neutrality OR 巴黎协定 OR 碳中和',
-    'refugee OR migration OR 难民 OR 移民',
-    'terrorism OR counterterrorism OR 恐怖主义 OR 反恐',
-    'nuclear weapons OR disarmament OR 核武器 OR 裁军',
-    'South China Sea OR Taiwan Strait OR 南海 OR 台海',
     'Ukraine war OR Russia Ukraine OR 俄乌冲突',
     'Israel Palestine OR Gaza OR 以色列 巴勒斯坦 OR 加沙',
-    'India China border OR 中印边境',
-    'Arctic OR Antarctic OR 北极 OR 南极',
-    'trade war OR tariff war OR 贸易战 OR 关税战',
-    'decoupling OR de-risking OR 脱钩 OR 去风险',
   ];
-  
+
   const allNews: EconomicNews[] = [];
-  
-  // 并行请求所有查询
-  const promises = queries.map(async (query) => {
-    try {
-      const params = new URLSearchParams({
-        query,
-        mode: 'artlist',
-        maxrecords: '10',
-        format: 'json',
-        sort: 'DateDesc',
-        timespan: '3d',
-      });
-      
-      const resp = await fetch(`${GDELT_API}?${params}`);
-      if (!resp.ok) return [];
-      
-      const data = await resp.json();
-      if (data.articles?.length) {
-        return data.articles.map((a: any, i: number) => {
-          const sourceInfo = findSourceInfo(a.domain || '');
-          return {
-            id: `gdelt-${query.substring(0, 10)}-${i}`,
-            title: translateTitle(a.title || ''),
-            summary: translateTitle(a.title || ''),
-            source: sourceInfo.name || a.domain || 'GDELT',
-            date: a.seendate || new Date().toISOString(),
-            category: categorizeNews(a.title || ''),
-            impact: analyzeImpact(a.title || ''),
-            relevance: calculateRelevance(a.title || ''),
-            url: a.url || '',
-            region: sourceInfo.region || extractRegion(a.title || ''),
-          };
+  const API_BASE = 'http://localhost:3001/api';
+
+  // 分批处理查询，每批 5 个
+  const BATCH_SIZE = 5;
+  const DELAY_BETWEEN_BATCHES = 200;
+
+  for (let i = 0; i < queries.length; i += BATCH_SIZE) {
+    const batch = queries.slice(i, i + BATCH_SIZE);
+
+    const promises = batch.map(async (query) => {
+      try {
+        const params = new URLSearchParams({
+          query,
+          mode: 'artlist',
+          maxrecords: '10',
+          format: 'json',
+          sort: 'DateDesc',
+          timespan: '3d',
         });
+
+        // 通过后端代理获取 GDELT 数据
+        const resp = await fetch(`${API_BASE}/gdelt?${params}`);
+        if (!resp.ok) return [];
+
+        const data = await resp.json();
+        if (data.articles?.length) {
+          return data.articles.map((a: any, i: number) => {
+            const sourceInfo = findSourceInfo(a.domain || '');
+            return {
+              id: `gdelt-${query.substring(0, 10)}-${i}`,
+              title: translateTitle(a.title || ''),
+              summary: translateTitle(a.title || ''),
+              source: sourceInfo.name || a.domain || 'GDELT',
+              date: a.seendate || new Date().toISOString(),
+              category: categorizeNews(a.title || ''),
+              impact: analyzeImpact(a.title || ''),
+              relevance: calculateRelevance(a.title || ''),
+              url: a.url || '',
+              region: sourceInfo.region || extractRegion(a.title || ''),
+            };
+          });
+        }
+      } catch (e) {
+        console.warn(`GDELT query failed for ${query}:`, e);
       }
-    } catch (e) {
-      console.warn(`GDELT query failed for ${query}:`, e);
+      return [];
+    });
+
+    const results = await Promise.all(promises);
+    results.forEach(result => allNews.push(...result));
+
+    // 批次间延迟
+    if (i + BATCH_SIZE < queries.length) {
+      await new Promise(resolve => setTimeout(resolve, DELAY_BETWEEN_BATCHES));
     }
-    return [];
-  });
-  
-  const results = await Promise.all(promises);
-  results.forEach(result => allNews.push(...result));
-  
+  }
+
   return allNews;
 }
 
-// Fetch from NewsAPI
+// Fetch from NewsAPI through backend proxy
 async function fetchFromNewsAPI(): Promise<EconomicNews[]> {
   const apiKey = localStorage.getItem('newsapi-key');
   if (!apiKey) return [];
-  
+
+  const API_BASE = 'http://localhost:3001/api';
+
   try {
     // 获取多个类别的新闻
     const categories = ['business', 'general', 'science', 'technology'];
     const promises = categories.map(async (category) => {
-      const resp = await fetch(`${NEWS_API}/top-headlines?category=${category}&language=zh&pageSize=20&apiKey=${apiKey}`);
+      const params = new URLSearchParams({
+        category,
+        pageSize: '20',
+        apiKey,
+      });
+
+      // 通过后端代理获取 NewsAPI 数据
+      const resp = await fetch(`${API_BASE}/newsapi?${params}`);
       if (!resp.ok) return [];
-      
+
       const data = await resp.json();
       if (data.articles?.length) {
         return data.articles.map((a: any, i: number) => ({
@@ -242,7 +200,7 @@ async function fetchFromNewsAPI(): Promise<EconomicNews[]> {
       }
       return [];
     });
-    
+
     const results = await Promise.all(promises);
     const allNews: EconomicNews[] = [];
     results.forEach(result => allNews.push(...result));
@@ -253,11 +211,13 @@ async function fetchFromNewsAPI(): Promise<EconomicNews[]> {
   }
 }
 
-// Fetch from GNews
+// Fetch from GNews through backend proxy
 async function fetchFromGNews(): Promise<EconomicNews[]> {
   const apiKey = localStorage.getItem('gnews-key');
   if (!apiKey) return [];
-  
+
+  const API_BASE = 'http://localhost:3001/api';
+
   try {
     const queries = ['economy', 'politics', 'finance', 'trade', 'technology'];
     const promises = queries.map(async (query) => {
@@ -268,10 +228,11 @@ async function fetchFromGNews(): Promise<EconomicNews[]> {
         max: '10',
         apikey: apiKey
       });
-      
-      const resp = await fetch(`${GNEWS_API}/search?${params}`);
+
+      // 通过后端代理获取 GNews 数据
+      const resp = await fetch(`${API_BASE}/gnews?${params}`);
       if (!resp.ok) return [];
-      
+
       const data = await resp.json();
       if (data.articles?.length) {
         return data.articles.map((a: any, i: number) => ({
@@ -289,7 +250,7 @@ async function fetchFromGNews(): Promise<EconomicNews[]> {
       }
       return [];
     });
-    
+
     const results = await Promise.all(promises);
     const allNews: EconomicNews[] = [];
     results.forEach(result => allNews.push(...result));
@@ -704,16 +665,84 @@ function getDemoEconomicNews(): EconomicNews[] {
 
 // Fetch stock market data
 export async function fetchStockData(symbols: string[]): Promise<StockData[]> {
-  return symbols.map(symbol => ({
-    symbol,
-    name: getStockName(symbol),
-    price: Math.random() * 1000 + 100,
-    change: (Math.random() - 0.5) * 20,
-    changePercent: (Math.random() - 0.5) * 5,
-    volume: Math.floor(Math.random() * 10000000),
-    marketCap: Math.floor(Math.random() * 1000000000000),
-    sector: getStockSector(symbol),
-  }));
+  try {
+    // 从后端获取真实市场数据
+    const response = await fetch('http://localhost:3001/api/market');
+    if (!response.ok) {
+      throw new Error('Failed to fetch market data');
+    }
+
+    const data = await response.json();
+
+    // 将后端数据映射为 StockData 格式
+    const stocks: StockData[] = [];
+
+    // 处理指数数据
+    if (data.indices && Array.isArray(data.indices)) {
+      data.indices.forEach((index: any) => {
+        if (symbols.includes(index.symbol) || symbols.length === 0) {
+          stocks.push({
+            symbol: index.symbol,
+            name: index.name || getStockName(index.symbol),
+            price: index.price || 0,
+            change: index.change || 0,
+            changePercent: index.changePercent || 0,
+            volume: 0,
+            marketCap: 0,
+            sector: getStockSector(index.symbol),
+          });
+        }
+      });
+    }
+
+    // 处理个股数据
+    if (data.stocks && Array.isArray(data.stocks)) {
+      data.stocks.forEach((stock: any) => {
+        if (symbols.includes(stock.symbol) || symbols.length === 0) {
+          stocks.push({
+            symbol: stock.symbol,
+            name: stock.name || getStockName(stock.symbol),
+            price: stock.price || 0,
+            change: stock.change || 0,
+            changePercent: stock.changePercent || 0,
+            volume: stock.volume || 0,
+            marketCap: stock.marketCap || 0,
+            sector: getStockSector(stock.symbol),
+          });
+        }
+      });
+    }
+
+    // 如果没有数据，返回演示数据
+    if (stocks.length === 0) {
+      return symbols.map(symbol => ({
+        symbol,
+        name: getStockName(symbol),
+        price: 0,
+        change: 0,
+        changePercent: 0,
+        volume: 0,
+        marketCap: 0,
+        sector: getStockSector(symbol),
+      }));
+    }
+
+    return stocks;
+  } catch (error) {
+    console.warn('Failed to fetch market data from backend:', error);
+
+    // 返回演示数据（带标记）
+    return symbols.map(symbol => ({
+      symbol,
+      name: getStockName(symbol),
+      price: 0,
+      change: 0,
+      changePercent: 0,
+      volume: 0,
+      marketCap: 0,
+      sector: getStockSector(symbol),
+    }));
+  }
 }
 
 function getStockName(symbol: string): string {

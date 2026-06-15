@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事态雷达 - 地缘政治分析平台</title>
+    <link rel="stylesheet" href="src/styles/situation-radar.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: 100vh;
+            gap: 0;
+        }
+
+        .map-container {
+            position: relative;
+            background: #e5e7eb;
+        }
+
+        #situation-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .radar-container {
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        #situation-radar {
+            height: 100%;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .legend h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #374151;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .header-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 400px;
+            }
+
+            .map-container {
+                min-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载覆盖层 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">正在加载事态雷达...</div>
+        </div>
+    </div>
+
+    <!-- 头部栏 -->
+    <div class="header-bar">
+        <div class="header-title">
+            📡 事态雷达 - 地缘政治态势感知系统
+        </div>
+        <div class="header-controls">
+            <button class="header-btn" onclick="dashboard.refresh()">🔄 刷新数据</button>
+            <button class="header-btn" onclick="showHelp()">❓ 帮助</button>
+            <button class="header-btn" onclick="window.location.href='/'">🏠 返回主界面</button>
+        </div>
+    </div>
+
+    <!-- 主仪表盘 -->
+    <div class="dashboard-container">
+        <!-- 地图容器 -->
+        <div class="map-container">
+            <div id="situation-map"></div>
+
+            <!-- 图例 -->
+            <div class="legend">
+                <h4>严重程度</h4>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #dc2626;"></div>
+                    <span>严重事件</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #f97316;"></div>
+                    <span>高危事件</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #eab308;"></div>
+                    <span>中等事件</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #3b82f6;"></div>
+                    <span>低危事件</span>
+                </div>
+                <div class="legend-item" style="margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 10px;">
+                    <div class="legend-dot" style="background: linear-gradient(135deg, #fbbf24, #ef4444);"></div>
+                    <span>热力图密度</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 雷达容器 -->
+        <div class="radar-container">
+            <div id="situation-radar"></div>
+        </div>
+    </div>
+
+    <!-- 帮助模态框 -->
+    <div id="helpModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 600px; max-height: 80vh; overflow-y: auto;">
+            <h2 style="margin: 0 0 20px 0; color: #1f2937;">📡 事态雷达使用指南</h2>
+
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 16px; color: #3b82f6; margin-bottom: 10px;">🎯 功能介绍</h3>
+                <p style="line-height: 1.6; color: #374151;">
+                    事态雷达是一个实时地缘政治态势感知系统，整合多个信息源，自动评估事件重要性，并在地图上可视化显示。
+                </p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 16px; color: #3b82f6; margin-bottom: 10px;">📊 数据来源</h3>
+                <ul style="line-height: 1.8; color: #374151; padding-left: 20px;">
+                    <li>⚔️ <strong>冲突事件</strong> - ACLED 冲突数据库</li>
+                    <li>📰 <strong>经济新闻</strong> - GDELT 新闻监测</li>
+                    <li>📈 <strong>市场数据</strong> - Yahoo 金融数据</li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 16px; color: #3b82f6; margin-bottom: 10px;">🎨 严重程度颜色</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <span style="padding: 6px 12px; background: #dc2626; color: white; border-radius: 4px; font-size: 12px;">严重</span>
+                    <span style="padding: 6px 12px; background: #f97316; color: white; border-radius: 4px; font-size: 12px;">高危</span>
+                    <span style="padding: 6px 12px; background: #eab308; color: white; border-radius: 4px; font-size: 12px;">中等</span>
+                    <span style="padding: 6px 12px; background: #3b82f6; color: white; border-radius: 4px; font-size: 12px;">低危</span>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 16px; color: #3b82f6; margin-bottom: 10px;">🔍 操作说明</h3>
+                <ul style="line-height: 1.8; color: #374151; padding-left: 20px;">
+                    <li>点击地图标记查看事件详情</li>
+                    <li>使用右侧筛选器过滤事件类型和严重程度</li>
+                    <li>在搜索框中输入关键词进行搜索</li>
+                    <li>点击事件列表中的项目定位到地图位置</li>
+                    <li>点击"刷新数据"获取最新信息</li>
+                </ul>
+            </div>
+
+            <button onclick="document.getElementById('helpModal').style.display='none'" style="padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                关闭
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { SituationDashboard } from './src/components/SituationDashboard.js';
+
+        // 全局变量
+        window.dashboard = null;
+
+        // 初始化
+        async function init() {
+            try {
+                // 创建仪表盘实例
+                window.dashboard = new SituationDashboard(
+                    'situation-map',
+                    'situation-radar'
+                );
+
+                // 初始化
+                await window.dashboard.initialize();
+
+                // 隐藏加载覆盖层
+                document.getElementById('loadingOverlay').style.display = 'none';
+
+                console.log('Situation Radar initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize:', error);
+                alert('初始化失败: ' + error.message);
+            }
+        }
+
+        // 显示帮助
+        window.showHelp = function() {
+            document.getElementById('helpModal').style.display = 'flex';
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>

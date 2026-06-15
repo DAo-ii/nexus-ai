@@ -1,71 +1,77 @@
 import type { ConflictEvent, EconomicNews, StockRecommendation, AiAnalysis } from '../types';
 import { nexusStore, type MarketData, type MarketIndex } from '../store/useNexusStore';
 import { loadConfig } from '../config';
+import { toast } from '../modules/ToastManager';
+import {
+  translateToChinese as i18nTranslate,
+  
+  EVENT_TYPE_MAP,
+  COUNTRY_MAP,
+  REGION_MAP
+} from '../utils/i18n';
 
-const LOCAL_API_BASE = 'http://localhost:3001/api';
+const LOCAL_API_BASE = '/api';
 
-// ============ 中文翻译函数 ============
+// ============ 中文翻译函数（统一使用i18n） ============
 function translateToChinese(text: string): string {
   if (!text) return '';
 
   // 检测是否已经是中文
-  if (/[\u4e00-\u9fa5]/.test(text)) return text;
+  if (/[一-龥]/.test(text)) return text;
 
-  // 常见英文关键词翻译映射
-  const translations: Record<string, string> = {
+  // 优先使用i18n的翻译
+  const translated = i18nTranslate(text);
+  if (translated !== text) return translated;
+
+  // 如果i18n没有翻译，使用简单的关键词替换
+  const simpleTranslations: Record<string, string> = {
     'conflict': '冲突', 'war': '战争', 'battle': '战斗', 'attack': '袭击',
     'explosion': '爆炸', 'military': '军事', 'protest': '抗议', 'riot': '骚乱',
     'killed': '死亡', 'wounded': '受伤', 'fatalities': '伤亡', 'casualties': '伤亡',
-    'Ukraine': '乌克兰', 'Russia': '俄罗斯', 'Israel': '以色列', 'Palestine': '巴勒斯坦',
-    'China': '中国', 'United States': '美国', 'Japan': '日本', 'Korea': '韩国',
-    'economy': '经济', 'inflation': '通胀', 'GDP': '国内生产总值', 'stock': '股票',
-    'oil': '石油', 'gold': '黄金', 'trade': '贸易', 'tariff': '关税',
-    'central bank': '央行', 'interest rate': '利率', 'policy': '政策',
-    'technology': '科技', 'AI': '人工智能', 'semiconductor': '半导体',
     'crisis': '危机', 'sanctions': '制裁', 'diplomacy': '外交',
-    'BREAKING': '突发', 'UPDATE': '最新', 'ANALYSIS': '分析',
   };
 
   let result = text;
-  for (const [en, zh] of Object.entries(translations)) {
-    result = result.replace(new RegExp(en, 'gi'), zh);
+  for (const [en, zh] of Object.entries(simpleTranslations)) {
+    result = result.replace(new RegExp(`\b${en}\b`, 'gi'), zh);
   }
 
   return result;
 }
 
 function translateNewsCategory(category: string): string {
-  const map: Record<string, string> = {
-    'politics': '政治', 'Politics': '政治', 'POLITICS': '政治',
-    'economy': '经济', 'Economy': '经济', 'ECONOMY': '经济',
-    'finance': '金融', 'Finance': '金融', 'FINANCE': '金融',
-    'trade': '贸易', 'Trade': '贸易', 'TRADE': '贸易',
-    'energy': '能源', 'Energy': '能源', 'ENERGY': '能源',
-    'technology': '科技', 'Technology': '科技', 'TECHNOLOGY': '科技',
-    'military': '军事', 'Military': '军事', 'MILITARY': '军事',
-    'world': '国际', 'World': '国际', 'WORLD': '国际',
-    'business': '财经', 'Business': '财经', 'BUSINESS': '财经',
-  };
-  return map[category] || category;
+  // 使用i18n的翻译功能
+  return i18nTranslate(category);
 }
 
 function translateImpact(impact: string): '正面' | '负面' | '中性' {
   const lower = impact.toLowerCase();
+
+  // 英文关键词
   if (lower.includes('positive') || lower.includes('good') || lower.includes('rise') || lower.includes('gain')) return '正面';
   if (lower.includes('negative') || lower.includes('bad') || lower.includes('fall') || lower.includes('drop')) return '负面';
-  return '中性';
-}
 
+  // 中文关键词
+  if (lower.includes('上涨') || lower.includes('增长') || lower.includes('利好') || lower.includes('突破')) return '正面';
+  if (lower.includes('下跌') || lower.includes('下降') || lower.includes('利空') || lower.includes('崩盘')) return '负面';
+  if (lower.includes('危机') || lower.includes('制裁') || lower.includes('冲突') || lower.includes('战争')) return '负面';
+
+  return '中性';
+
+}
 // ============ 冲突数据拉取 ============
 export async function fetchConflictData(): Promise<ConflictEvent[]> {
   try {
+    console.log('[nexusService] Fetching conflict data from API...');
     const resp = await fetch(`${LOCAL_API_BASE}/conflict`);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     const events = data.events || [];
 
+    console.log(`[nexusService] Received ${events.length} conflict events from API`);
+
     // 强制中文翻译
-    return events.map((e: any) => ({
+    const translatedEvents = events.map((e: any) => ({
       ...e,
       event_type: translateToChinese(e.event_type || ''),
       sub_event_type: translateToChinese(e.sub_event_type || ''),
@@ -74,8 +80,12 @@ export async function fetchConflictData(): Promise<ConflictEvent[]> {
       notes: translateToChinese(e.notes || ''),
       region: translateToChinese(e.region || ''),
     }));
+
+    console.log(`[nexusService] Translated ${translatedEvents.length} events`);
+    return translatedEvents;
   } catch (e) {
-    console.warn('Failed to fetch conflict data:', e);
+    console.error('[nexusService] Failed to fetch conflict data:', e);
+    toast.error('冲突数据加载失败: ' + (e instanceof Error ? e.message : '网络错误'));
     return [];
   }
 }
@@ -84,21 +94,26 @@ export async function fetchConflictData(): Promise<ConflictEvent[]> {
 export async function fetchNewsData(): Promise<EconomicNews[]> {
   try {
     const resp = await fetch(`${LOCAL_API_BASE}/news`);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
     const data = await resp.json();
     const news = data.news || [];
 
-    // 强制中文翻译
+    // 映射字段名 + 翻译
     return news.map((n: any) => ({
-      ...n,
+      id: n.id,
       title: translateToChinese(n.title || ''),
       summary: translateToChinese(n.summary || ''),
-      category: translateNewsCategory(n.category || ''),
-      impact: translateImpact(n.impact || ''),
       source: translateToChinese(n.source || ''),
+      date: n.pubDate || n.date || new Date().toISOString(),  // 映射 pubDate -> date
+      url: n.link || n.url || '',  // 映射 link -> url
+      category: translateNewsCategory(n.category || ''),
+      impact: translateImpact(n.impact || n.title || ''),  // 从标题推断 impact
+      relevance: n.relevance || 0.8,  // 默认相关性
+      region: n.region || '全球',
     }));
   } catch (e) {
-    console.warn('Failed to fetch news data:', e);
+    console.error('Failed to fetch news data:', e);
+    toast.error('新闻数据加载失败: ' + (e instanceof Error ? e.message : '网络错误'));
     return [];
   }
 }
@@ -116,7 +131,8 @@ export async function fetchMarketData(): Promise<MarketData> {
       forex: data.forex || [],
     };
   } catch (e) {
-    console.warn('Failed to fetch market data:', e);
+    console.error('Failed to fetch market data:', e);
+    toast.error('市场数据加载失败: ' + (e instanceof Error ? e.message : '网络错误'));
     return { indices: [], stocks: [], commodities: [], forex: [] };
   }
 }

@@ -48,7 +48,7 @@ export interface NexusState {
   geopoliticalForecasts: GeopoliticalForecast[];
   
   // UI 状态
-  activeView: 'geo' | 'stocks' | 'news';
+  activeView: 'geo' | 'stocks' | 'news' | 'ai-chat';
   activeRightTab: 'market' | 'prediction' | 'intel';
   isPanelCollapsed: boolean;
   isAiExpanded: boolean;

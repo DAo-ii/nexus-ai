@@ -6,3 +6,13 @@ dist/
 .DS_Store
 Thumbs.db
 server/log.txt
+
+# Backup files
+*.backup*
+*.news
+
+# UI prototypes
+ui/
+
+# Development notes
+REFACTOR_SUMMARY.md

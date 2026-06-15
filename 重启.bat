@@ -1,5 +1,5 @@
 @echo off
-chcp 65001 >nul
+chcp 65001 >/dev/null
 title NexusAI 重启服务
 
 echo.
@@ -10,11 +10,11 @@ echo.
 
 :: 先停止
 echo [1/2] 正在停止现有服务...
-call "%~dp0停止.bat"
+call "%~dp0stop.bat"
 
 :: 等待一下
-timeout /t 2 /nobreak >nul
+timeout /t 2 /nobreak >/dev/null
 
 :: 再启动
 echo [2/2] 正在重新启动服务...
-call "%~dp0启动.bat"
+call "%~dp0smart-launcher.bat"

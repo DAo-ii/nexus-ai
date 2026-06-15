@@ -30,12 +30,12 @@
   --nexus-outline: #908fa0;
   --nexus-outline-variant: #464554;
   
-  /* 字体 */
-  --font-display: 'Sora', sans-serif;
-  --font-headline: 'Sora', sans-serif;
-  --font-body: 'JetBrains Mono', monospace;
-  --font-data: 'JetBrains Mono', monospace;
-  --font-label: 'Hanken Grotesk', sans-serif;
+  /* 字体 - 支持中文 */
+  --font-display: 'Sora', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-headline: 'Sora', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'JetBrains Mono', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+  --font-data: 'JetBrains Mono', 'Noto Sans SC', 'Microsoft YaHei', monospace;
+  --font-label: 'Hanken Grotesk', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   
   /* 字号 */
   --text-display-lg: 48px;
